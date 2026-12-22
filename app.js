@@ -85,6 +85,8 @@ const ic = (d, maat = 24, dikte = 2) => `<svg aria-hidden="true" width="${maat}"
 const PIJL_L = 'M15 5l-7 7 7 7', PIJL_R = 'M9 5l7 7-7 7', KRUIS = 'M5 5l14 14 M19 5L5 19', VINK = 'M4 12.5l5.5 5.5L20 6';
 const TANDWIEL = 'M4 7h9 M17 7h3 M15 5v4 M4 17h3 M11 17h9 M9 15v4';
 const SPEAKER = 'M4 9h4l5-4v14l-5-4H4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11';
+const STIL = 'M4 9h4l5-4v14l-5-4H4z M17 9.5l5 5 M22 9.5l-5 5';
+const geluidknop = (actie, naam, aan) => `<button type="button" data-a="${actie}" aria-pressed="${aan}" style="display:flex;align-items:center;justify-content:center;gap:8px;${aan ? '' : 'text-decoration:line-through'}">${ic(aan ? SPEAKER : STIL, 22)}${naam} ${aan ? 'aan' : 'uit'}</button>`;
 const knoppen = (label, lijst, gekozen, actie) => `<div class="keuze" role="group" aria-label="${label}">${lijst.map((n) => `<button type="button" data-a="${actie}" data-w="${n}" aria-pressed="${n === gekozen}">${n}</button>`).join('')}</div>`;
 const nav = (hier) => `<nav aria-label="Hoofdmenu">${[['vandaag', 'Vandaag'], ['oefeningen', 'Oefeningen'], ['voortgang', 'Voortgang']].map(([r, n]) => `<a href="#${r}"${r === hier ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 const route = () => (location.hash.slice(1) || 'vandaag').split('/');
@@ -129,6 +131,7 @@ function vandaagScherm() {
   const dagen = Array.from({ length: 7 }, (_, i) => plus(ma, i)).map((d) => {
     const s = trainingVan(d, v), tr = TRAININGEN[s];
     const af = PERSONEN.filter((p) => dagKlaar(d, p));
+    if (d < START) return '<span></span>';
     if (s === null) return `<span class="dag leeg"><span>${fmt(d, { weekday: 'short' })}</span><b>${d === v ? 'Ski' : ''}</b></span>`;
     return `<button type="button" class="dag${tr ? '' : ' rust'}${d === nu ? ' nu' : ''}" data-a="dag" data-w="${d}" aria-pressed="${d === dag}"
       aria-label="${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${tr ? tr.naam : 'rust'}${af.length ? ', klaar: ' + af.join(' en ') : ''}">
@@ -213,7 +216,7 @@ function timerScherm() {
     <div class="tijd"><p>${boven}</p><div id="sec" role="timer">${timer.sec}</div><h1>${o.naam}</h1><p class="tip">${o.tip}</p></div>
     <ski-figuur oef="${o.figuur || b.id}"></ski-figuur>
     ${b.ronde ? `<div class="mensen" role="group" aria-label="Wie doet mee">${PERSONEN.map((p) => { const mee = doen().includes(p); return `<button type="button" data-a="mee" data-w="${p}" aria-pressed="${mee}"><strong>${p}</strong>${mee ? o.niveaus[niveau(p, b.id)] : 'Doet niet mee'}</button>`; }).join('')}</div>` : ''}
-    <div class="geluid"><button type="button" data-a="piep" aria-pressed="${geluid.piep}">Piepjes ${geluid.piep ? 'aan' : 'uit'}</button><button type="button" data-a="stem" aria-pressed="${geluid.stem}">Stem ${geluid.stem ? 'aan' : 'uit'}</button></div>
+    <div class="geluid">${geluidknop('piep', 'Piepjes', geluid.piep)}${geluidknop('stem', 'Stem', geluid.stem)}</div>
     <div class="bediening"><button type="button" class="speel" data-a="speel">${timer.loopt ? 'Pauze' : timer.begonnen ? 'Ga verder' : 'Start'}</button><button type="button" class="over" data-a="over">Sla over</button></div>
     ${S.stoppen ? `<div class="vraag" role="dialog" aria-modal="true" aria-label="Training stoppen"><div><h2>Training stoppen?</h2><p>Oefeningen die al zijn afgevinkt, blijven staan.</p><button type="button" class="hoofd" data-a="doorgaan">Doorgaan</button><button type="button" class="tekstknop" data-a="stop">Stoppen</button></div></div>` : ''}</main>`;
 }
@@ -300,8 +303,8 @@ const acties = {
     const nu = doen(), dan = nu.includes(p) ? nu.filter((x) => x !== p) : PERSONEN;
     if (dan.length) { S.modus = dan.length === PERSONEN.length ? 'Samen' : dan[0]; schrijf('modus', S.modus); }
   },
-  piep() { geluid.piep = !geluid.piep; schrijf('piep', geluid.piep); },
-  stem() { geluid.stem = !geluid.stem; schrijf('stem', geluid.stem); if (!geluid.stem) geluid.stil(); },
+  piep() { geluid.piep = !geluid.piep; schrijf('piep', geluid.piep); geluid.ontgrendel(); geluid.toon(1050, 0.3); },
+  stem() { geluid.stem = !geluid.stem; schrijf('stem', geluid.stem); if (geluid.stem) geluid.zeg('Stem aan'); else geluid.stil(); },
   stopvraag() { if (!timer.begonnen) { location.hash = '#vandaag'; return false; } timer.pauze(); S.stoppen = true; },
   doorgaan() { S.stoppen = false; timer.start(); return false; },
   stop() { S.stoppen = false; location.hash = '#vandaag'; return false; },

@@ -5,6 +5,8 @@ let audio = null;
 export const geluid = {
   piep: true, stem: true,
   ontgrendel() {
+    // iPhone: speel ook af als de stille modus aan staat (nieuwere iOS-versies)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* niet ondersteund */ }
     try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { /* geen geluid */ }
   },
   toon(hz, duur) {
@@ -25,11 +27,16 @@ export const geluid = {
       u.lang = 'nl-NL';
       const v = speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith('nl'));
       if (v) u.voice = v;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
+      this.zin = u; // vasthouden, anders breken sommige browsers de zin af
+      clearTimeout(this.wacht);
+      if (speechSynthesis.speaking || speechSynthesis.pending) {
+        // Direct na afbreken slikken sommige browsers de nieuwe zin in
+        speechSynthesis.cancel();
+        this.wacht = setTimeout(() => speechSynthesis.speak(u), 80);
+      } else speechSynthesis.speak(u);
     } catch { /* geen stem */ }
   },
-  stil() { try { speechSynthesis.cancel(); } catch { /* geen stem */ } }
+  stil() { clearTimeout(this.wacht); try { speechSynthesis.cancel(); } catch { /* geen stem */ } }
 };
 
 export function maakBlokken(training, fase) {
