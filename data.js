@@ -1,7 +1,7 @@
 // Alle oefeningen, trainingen en het schema. Teksten aanpassen kan hier.
 
 export const PERSONEN = ['Bart', 'Fleur'];
-export const START = '2026-12-22';
+export const START = '2026-12-23';
 export const STANDAARD_VERTREK = '2027-01-22';
 
 // niveaus: [lichter, normaal, zwaarder]
@@ -156,7 +156,7 @@ export const BELONINGEN = [
   { naam: 'Chocomel', bij: 5, d: 'M5 8h11v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z M16 10h2a2.5 2.5 0 0 1 0 5h-2 M8 2v3 M12 2v3' },
   { naam: 'Stoeltjeslift', bij: 10, d: 'M2 6L22 2 M12 4v8 M5 12h14v6H5z M8 18v3 M16 18v3' },
   { naam: 'Bergtop', bij: 15, d: 'M2 20L9 6l4 7 2-3 7 10z M6.5 11l2.5 2 2.2-2' },
-  { naam: 'Skiklaar', bij: 20, d: 'M5 21L17 3 M19 21L7 3 M3 19l4 3 M21 19l-4 3' }
+  { naam: 'Skiklaar', bij: 19, d: 'M5 21L17 3 M19 21L7 3 M3 19l4 3 M21 19l-4 3' }
 ];
 
 // ---- datums (altijd lokale datum als JJJJ-MM-DD) ----
