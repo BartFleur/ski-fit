@@ -11,6 +11,11 @@ export const geluid = {
   },
   toon(hz, duur) {
     if (!this.piep || !audio) return;
+    // Sommige telefoons zetten het geluid stil nadat de stem heeft gesproken: eerst weer aanzetten
+    if (audio.state !== 'running') { audio.resume().then(() => this.speel(hz, duur)).catch(() => {}); return; }
+    this.speel(hz, duur);
+  },
+  speel(hz, duur) {
     try {
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
       o.frequency.value = hz;
@@ -106,9 +111,17 @@ export class Timer {
     }
     const nu = this.sec;
     if (nu === eerst) return;
-    if (nu <= 3) geluid.toon(760, 0.15);
+    // Aftellen: seintje bij 10 seconden, daarna elke seconde vanaf 5
+    if (nu === 10 && (this.blok.soort === 'werk' || this.blok.soort === 'warm')) {
+      geluid.toon(620, 0.12); setTimeout(() => geluid.toon(620, 0.12), 180);
+      geluid.zeg('Nog 10 seconden');
+    }
+    if (nu <= 5) {
+      geluid.toon(nu <= 3 ? 880 : 760, 0.18);
+      if (!geluid.piep) geluid.zeg(String(nu)); // piepjes uit: dan telt de stem af
+    }
     const helft = Math.round(this.blok.sec / 2), o = OEFENINGEN[this.blok.id];
-    if (eerst > helft && nu <= helft && nu > 3 && this.blok.soort !== 'rust' && this.blok.soort !== 'klaar') {
+    if (eerst > helft && nu <= helft && nu > 10 - (this.blok.soort === 'cool') && this.blok.soort !== 'rust' && this.blok.soort !== 'klaar') {
       if (o.wissel) { geluid.toon(900, 0.35); geluid.zeg(o.wissel); }
       else if (this.blok.soort === 'werk') geluid.zeg('Halverwege');
     }
